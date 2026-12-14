@@ -1,6 +1,7 @@
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Scanner;
 import java.util.Stack;
@@ -53,10 +54,8 @@ public class Puzzle {
 		//set the original graph
 		Graph graph = new Graph(nodeList);
 		
-		//count the number of inversions	
-		i = graph.countInversions();
-		
-		if (i % 2 == 1) {
+		//the goal is reachable only if the start and goal boards have the same inversion parity
+		if (!graph.isSolvable()) {
 			System.out.println("no solution");
 			System.exit(0);
 		} 
@@ -117,20 +116,32 @@ public class Puzzle {
 				}
 			}**/
 			graph = frontier.poll();
+			if (graph == null) {
+				System.out.println("no solution");
+				return;
+			}
 			//System.out.println(graph.toString());
 		}
 		double stop = System.nanoTime();
 		System.out.println("Time to complete (without printing): " + (double)(stop - start)/1000000000.0 + " seconds");
 		//finished a star
+		for (Graph g : solutionPath(graph))
+			System.out.println(g.toString());
+		
+	}
+
+	/** Returns the boards from the start board to the given board, in order. */
+	static List<Graph> solutionPath(Graph graph) {
 		Stack<Graph> stack = new Stack<Graph>();
-		while(graph.parent != null) {
+		while (graph != null) {
 			stack.push(graph);
 			graph = graph.parent;
 		}
 		
-		while(!stack.isEmpty())
-			System.out.println(stack.pop().toString());
-		
+		List<Graph> path = new ArrayList<Graph>();
+		while (!stack.isEmpty())
+			path.add(stack.pop());
+		return path;
 	}
 
 	private static void checkMoves(Graph graph) {
