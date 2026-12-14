@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 
 public class Graph implements Comparable<Graph> {
@@ -315,27 +316,39 @@ public class Graph implements Comparable<Graph> {
 		}
 		
 	}
+	/**
+	 * Counts inversions of the start board measured against the goal board.
+	 * The non-blank tiles are read in their current board order, and each one is
+	 * replaced by its goal index. An inversion is a pair that appears in the
+	 * opposite order in the goal. On a 3x3 board the goal is reachable only when
+	 * this count is even, whatever the goal layout is.
+	 */
 	public int countInversions() {
-		ArrayList<Node> temp = (ArrayList<Node>) nodes.clone();
-		int inversions = 0;
+		int[] goalByPosition = new int[nodes.size()];
+		Arrays.fill(goalByPosition, -1);
+		for (Node n : nodes) {
+			if (n.num != 0) {
+				goalByPosition[n.current] = n.goal;
+			}
+		}
 		
-		for (int i = 0; i < temp.size(); i++) {
-			int x = temp.get(i).num;
-			if (x != 0) {
-				for (int j = i + 1; j < temp.size(); j++) {
-					int y = temp.get(j).num;
-					if (y != 0) {
-						if (x > y) {
-							inversions ++;
-						}
-					}
-				}
-			} else {
+		int inversions = 0;
+		for (int i = 0; i < goalByPosition.length; i++) {
+			if (goalByPosition[i] < 0) {
 				continue;
+			}
+			for (int j = i + 1; j < goalByPosition.length; j++) {
+				if (goalByPosition[j] >= 0 && goalByPosition[i] > goalByPosition[j]) {
+					inversions++;
+				}
 			}
 		}
 		
 		return inversions;
+	}
+	
+	public boolean isSolvable() {
+		return countInversions() % 2 == 0;
 	}
 
 	@Override
@@ -365,8 +378,9 @@ public class Graph implements Comparable<Graph> {
 		for (Node n : nodes) {
 			in[n.current] = Integer.toString(n.num);
 		}
+		String moved = (parent == null) ? "Start" : "Moved tile: " + nodeChanged;
 		return String.format("\nMove #: " + steps + "\n--------------\nG:" + steps + 
-				"\nH:" + h + "\nF:" + f + "\n--------\n%s %s %s  |\n%s %s %s  |   Moved tile: " + nodeChanged + "\n%s %s %s  |\n--------", in[0], in[1], in[2], in[3], in[4], in[5], in[6], in[7], in[8]);
+				"\nH:" + h + "\nF:" + f + "\n--------\n%s %s %s  |\n%s %s %s  |   " + moved + "\n%s %s %s  |\n--------", in[0], in[1], in[2], in[3], in[4], in[5], in[6], in[7], in[8]);
 	}
 	
 }

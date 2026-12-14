@@ -3,6 +3,7 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.Stack;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class HillClimb {
     static int numVertice;
@@ -70,8 +71,13 @@ public class HillClimb {
     private static void hillClimbSearch(ArrayList<Vertice> vertices) {
     	ArrayList<Vertice> nums = new ArrayList<Vertice>();
     	
-    	double ran = Math.random() * numVertice;
-    	Vertice startVert = vertices.get((int)ran);
+    	if (vertices.isEmpty()) {
+    		printResults(vertices);
+    		return;
+    	}
+    	
+    	//pick from the vertices that were read, the header count can be larger
+    	Vertice startVert = vertices.get(ThreadLocalRandom.current().nextInt(vertices.size()));
     	
     	ArrayList<Integer> edges = startVert.getEdges();
     	
@@ -85,12 +91,9 @@ public class HillClimb {
     			if (testEdges.get(e) == startVert.getNum()) {
     				vertices.remove(vertices.get(i));
     			}
-    			for (int j = 0; j < edges.size(); j++) {
-    				if (testEdges.get(e) == edges.get(j)) {
-    					sameChild = true;
-    					break;
-    				}
-    				
+    			//contains() compares by value, == on two Integers compares references
+    			if (edges.contains(testEdges.get(e))) {
+    				sameChild = true;
     			}
     			if (!sameChild) {
     				vertices.remove(vertices.get(i));
@@ -104,14 +107,21 @@ public class HillClimb {
     }
 
 	private static void printResults (ArrayList<Vertice> vertices) {
+		System.out.print(formatResults(vertices));
+	}
+	
+	static String formatResults(ArrayList<Vertice> vertices) {
+		StringBuilder sb = new StringBuilder();
 		for (int i = 0; i < vertices.size(); i++) {
-			if (i + 1 == vertices.size()) {
-				System.out.println(vertices.get(i).getNum());
-				System.out.println("Size: " + i);
-			} else {
-				System.out.print(vertices.get(i).getNum() + ", ");
+			if (i > 0) {
+				sb.append(", ");
 			}
+			sb.append(vertices.get(i).getNum());
 		}
-		
+		if (!vertices.isEmpty()) {
+			sb.append("\n");
+		}
+		sb.append("Size: ").append(vertices.size()).append("\n");
+		return sb.toString();
 	}
 }
